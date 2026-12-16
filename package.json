@@ -1,0 +1,13 @@
+{
+  "name": "domino-cayxana",
+  "version": "1.0.0",
+  "description": "Online multiplayer Azerbaijani Domino 101 & Telefon (All Fives) with zero dependencies",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node tests/engine.test.js && node tests/accounts.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
