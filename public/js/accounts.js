@@ -558,12 +558,96 @@ window.DominoAccounts = (() => {
     });
   }
 
-  // --- ADMIN MODAL ---
-  async function openAdminModal() {
+  // --- FEEDBACK (FIX / SUGGEST) MODAL ---
+  function openFeedbackModal() {
+    openModal(
+      `💡 ${t('feedbackTitle')}`,
+      `
+      <div id="fbErr" class="form-error hidden"></div>
+      <div id="fbOk" class="muted-text hidden" style="color:#8ff0b8;margin-bottom:10px;font-weight:600;"></div>
+      <form id="feedbackForm" class="stack-form">
+        <select name="kind">
+          <option value="suggestion">${t('feedbackSuggest')}</option>
+          <option value="bug">${t('feedbackBug')}</option>
+        </select>
+        <textarea name="message" rows="4" maxlength="1000" placeholder="${t('feedbackPlaceholder')}" required minlength="4"></textarea>
+        <button type="submit" class="btn btn-gold">${t('send')}</button>
+      </form>
+      `
+    );
+    document.getElementById('feedbackForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        await api('/api/feedback', {
+          method: 'POST',
+          body: {
+            kind: fd.get('kind'),
+            message: fd.get('message'),
+            username: currentUser ? currentUser.username : localStorage.getItem('domino_guest_name') || 'Guest',
+            page_url: location.href,
+          },
+        });
+        const ok = document.getElementById('fbOk');
+        ok.textContent = `✓ ${t('feedbackSent')}`;
+        ok.classList.remove('hidden');
+        document.getElementById('fbErr').classList.add('hidden');
+        e.target.reset();
+        setTimeout(() => closeModal(), 1300);
+      } catch (err) {
+        const el = document.getElementById('fbErr');
+        el.textContent = err.message;
+        el.classList.remove('hidden');
+      }
+    };
+  }
+
+  // --- ADMIN MODAL (Users + Feedback tabs) ---
+  async function openAdminModal(tab = 'users') {
+    if (tab === 'feedback') {
+      const data = await api('/api/admin/feedback').catch(() => ({ feedback: [] }));
+      openModal(
+        `🛡️ ${t('admin')}`,
+        `
+        <div class="modal-tabs">
+          <button class="tab-btn" id="admTabUsers">${t('adminUsersTab')}</button>
+          <button class="tab-btn active" id="admTabFb">${t('adminFeedbackTab')}</button>
+        </div>
+        <div class="admin-list">
+          ${(data.feedback || [])
+            .map(
+              (f) => `
+            <div class="friend-row" style="align-items:flex-start;gap:10px;">
+              <div style="flex:1;">
+                <div><strong>${f.kind === 'bug' ? '🐛' : '💡'} ${escapeHtml(f.username)}</strong> <small class="muted-text">${new Date(f.created_at).toLocaleString()}</small></div>
+                <div style="margin-top:4px;white-space:pre-wrap;font-size:13px;">${escapeHtml(f.message)}</div>
+              </div>
+              <button class="btn btn-ghost btn-xs" data-delfb="${f.id}">✓</button>
+            </div>`
+            )
+            .join('') || `<p class="muted-text">—</p>`}
+        </div>
+        `
+      );
+      document.getElementById('admTabUsers').onclick = () => openAdminModal('users');
+      document.getElementById('admTabFb').onclick = () => openAdminModal('feedback');
+      document.querySelectorAll('[data-delfb]').forEach((b) => {
+        b.onclick = async () => {
+          await api(`/api/admin/feedback/${b.dataset.delfb}`, { method: 'DELETE' });
+          openAdminModal('feedback');
+        };
+      });
+      return;
+    }
+
     const data = await api('/api/admin/users').catch(() => ({ users: [] }));
     openModal(
       `🛡️ ${t('admin')}`,
       `
+      <div class="modal-tabs">
+        <button class="tab-btn active" id="admTabUsers">${t('adminUsersTab')}</button>
+        <button class="tab-btn" id="admTabFb">${t('adminFeedbackTab')}</button>
+      </div>
       <div class="admin-list">
         ${(data.users || [])
           .map(
@@ -584,22 +668,24 @@ window.DominoAccounts = (() => {
       </div>
       `
     );
+    document.getElementById('admTabUsers').onclick = () => openAdminModal('users');
+    document.getElementById('admTabFb').onclick = () => openAdminModal('feedback');
     document.querySelectorAll('[data-ban]').forEach((b) => {
       b.onclick = async () => {
         await api('/api/admin/ban', { method: 'POST', body: { userId: b.dataset.ban } });
-        openAdminModal();
+        openAdminModal('users');
       };
     });
     document.querySelectorAll('[data-unban]').forEach((b) => {
       b.onclick = async () => {
         await api('/api/admin/unban', { method: 'POST', body: { userId: b.dataset.unban } });
-        openAdminModal();
+        openAdminModal('users');
       };
     });
     document.querySelectorAll('[data-reset]').forEach((b) => {
       b.onclick = async () => {
         await api('/api/admin/reset-elo', { method: 'POST', body: { userId: b.dataset.reset } });
-        openAdminModal();
+        openAdminModal('users');
       };
     });
   }
@@ -622,6 +708,7 @@ window.DominoAccounts = (() => {
     openPublicProfile,
     openLeaderboardModal,
     openFriendsModal,
+    openFeedbackModal,
     closeModal,
     handleSessionKicked: () => setSession(null, null),
   };

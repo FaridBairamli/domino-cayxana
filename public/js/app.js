@@ -892,8 +892,9 @@
       $('btnSound').textContent = window.DominoSound.isEnabled() ? '🔊' : '🔇';
     };
 
-    // Rules page modal
+    // Rules & Feedback modals
     $('btnRules').onclick = () => openRulesModal('101');
+    $('btnFeedback').onclick = () => window.DominoAccounts.openFeedbackModal();
 
     // Guest name input
     $('guestNameInput').value = guestName;
