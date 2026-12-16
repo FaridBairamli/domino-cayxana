@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Domino Çayxana — 101 &amp; Telefon</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <!-- TOP NAVBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">🁢</span>
+      <div>
+        <h1 data-i18n="appTitle">Domino Çayxana</h1>
+        <small data-i18n="subtitle">101 &amp; Telefon — Onlayn Çayxana Masası</small>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button id="btnRules" class="btn btn-ghost btn-sm" data-i18n="rulesBtn">📖 Qaydalar</button>
+      <div id="authBar" class="auth-bar"></div>
+      <select id="langSelect" class="select-sm" aria-label="Language">
+        <option value="AZ">AZ</option>
+        <option value="TR">TR</option>
+        <option value="EN">EN</option>
+        <option value="RU">RU</option>
+      </select>
+      <button id="btnSound" class="btn btn-ghost btn-sm" title="Sound">🔊</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: HOME / ROOM BROWSER -->
+  <main id="viewHome" class="container">
+    <section id="guestNameBox" class="card guest-bar">
+      <label data-i18n="guest">Qonaq</label>
+      <input id="guestNameInput" type="text" maxlength="24" />
+    </section>
+
+    <div class="home-grid">
+      <!-- Create Room Card -->
+      <section class="card">
+        <h2 data-i18n="createRoom">Yeni Masa Yarat</h2>
+        <form id="createRoomForm" class="stack-form">
+          <label class="field-label">
+            <span data-i18n="roomName">Masa Adı</span>
+            <input name="name" type="text" maxlength="32" data-i18n-ph="roomName" placeholder="Masa Adı" />
+          </label>
+          <div class="form-row">
+            <label class="field-label">
+              <span data-i18n="gameModeLabel">Oyun Rejimi</span>
+              <select name="mode">
+                <option value="101" data-i18n="mode101">101 Domino</option>
+                <option value="telefon" data-i18n="modeTelefon">Telefon (365)</option>
+              </select>
+            </label>
+            <label class="field-label">
+              <span data-i18n="playerCountLabel">Oyunçu Sayı</span>
+              <select name="playerCount">
+                <option value="4">4</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field-label">
+              <span data-i18n="teamModeLabel">Komanda Rejimi</span>
+              <select name="teamMode">
+                <option value="2v2" data-i18n="team2v2">2v2 Komanda</option>
+                <option value="ffa" data-i18n="teamFFA">Fərdi</option>
+              </select>
+            </label>
+            <label class="field-label">
+              <span data-i18n="timeoutLabel">Vaxt Limiti (Timeout)</span>
+              <select name="turnSeconds">
+                <option value="30">30s</option>
+                <option value="15">15s</option>
+                <option value="60">60s</option>
+                <option value="0" data-i18n="timerOff">Limitsiz</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field-label">
+              <span data-i18n="cheatingLabel">Fırıldaq (Hiylə)</span>
+              <select name="allowCheating">
+                <option value="1" data-i18n="cheatingOn">Açıq (İcazəli)</option>
+                <option value="0" data-i18n="cheatingOff">Bağlı</option>
+              </select>
+            </label>
+            <label class="field-label">
+              <span data-i18n="passwordOpt">Şifrə (istəyə bağlı)</span>
+              <input name="password" type="password" maxlength="32" data-i18n-ph="passwordOpt" placeholder="Şifrə (istəyə bağlı)" />
+            </label>
+          </div>
+          <button type="submit" class="btn btn-gold" data-i18n="createRoom">Yeni Masa Yarat</button>
+        </form>
+      </section>
+
+      <!-- Join by Code + Open Tables -->
+      <section class="card">
+        <div class="card-header-row">
+          <h2 data-i18n="openRooms">Açıq Masalar</h2>
+          <button id="btnRefreshRooms" class="btn btn-ghost btn-xs" data-i18n="refresh">Yenilə</button>
+        </div>
+
+        <form id="joinCodeForm" class="inline-form" style="margin-bottom:14px;">
+          <input name="code" type="text" maxlength="8" data-i18n-ph="roomCode" placeholder="Masa Kodu" required style="text-transform:uppercase;" />
+          <input name="password" type="password" maxlength="32" data-i18n-ph="passwordOpt" placeholder="Şifrə" />
+          <button type="submit" class="btn btn-gold btn-sm" data-i18n="join">Qoşul</button>
+        </form>
+
+        <div id="roomsList" class="rooms-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- VIEW 2: LOBBY -->
+  <main id="viewLobby" class="container hidden">
+    <section class="card lobby-card">
+      <div class="lobby-header">
+        <div>
+          <h2 id="lobbyRoomName">Masa</h2>
+          <span id="lobbyRoomCode" class="pill pill-gold">#CODE</span>
+        </div>
+        <div class="lobby-header-actions">
+          <button id="btnCopyLink" class="btn btn-ghost btn-sm" data-i18n="copyLink">Linki Kopyala</button>
+          <button id="btnLeaveLobby" class="btn btn-danger btn-sm" data-i18n="leaveRoom">Masadan Çıx</button>
+        </div>
+      </div>
+
+      <div class="lobby-settings">
+        <label>
+          <span data-i18n="gameModeLabel">Oyun Rejimi</span>
+          <select id="setMode">
+            <option value="101" data-i18n="mode101">101 Domino</option>
+            <option value="telefon" data-i18n="modeTelefon">Telefon (365)</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="playerCountLabel">Oyunçu Sayı</span>
+          <select id="setPlayers">
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="teamModeLabel">Komanda Rejimi</span>
+          <select id="setTeamMode">
+            <option value="2v2" data-i18n="team2v2">2v2 Komanda</option>
+            <option value="ffa" data-i18n="teamFFA">Fərdi</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="timeoutLabel">Vaxt Limiti</span>
+          <select id="setTimer">
+            <option value="15">15s</option>
+            <option value="30">30s</option>
+            <option value="60">60s</option>
+            <option value="0" data-i18n="timerOff">Limitsiz</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="cheatingLabel">Fırıldaq (Hiylə)</span>
+          <select id="setCheating">
+            <option value="1" data-i18n="cheatingOn">Açıq (İcazəli)</option>
+            <option value="0" data-i18n="cheatingOff">Bağlı</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="lobbySeats" class="seats-grid"></div>
+
+      <div class="lobby-footer">
+        <button id="btnAddBot" class="btn btn-ghost" data-i18n="addBot">+ Bot Əlavə Et</button>
+        <button id="btnStartMatch" class="btn btn-gold btn-lg" data-i18n="startMatch">Oyuna Başla</button>
+        <span id="hostStartHint" class="muted-text hidden" data-i18n="hostOnlyStart">Yalnız masa sahibi oyunu başlada bilər</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 3: GAME TABLE -->
+  <main id="viewGame" class="game-layout hidden">
+    <!-- Top Info Strip -->
+    <div class="game-topbar">
+      <div class="game-badges">
+        <span id="gameModeBadge" class="pill pill-gold">101</span>
+        <span id="gameRoundBadge" class="pill pill-dark">Raund 1</span>
+        <span id="gameBazarBadge" class="pill pill-dark">🎲 Bazar: 0</span>
+        <span id="gameEndsBadge" class="pill pill-green hidden">Uclar: 0</span>
+      </div>
+      <div id="scoreStrip" class="score-strip"></div>
+      <button id="btnLeaveGame" class="btn btn-danger btn-xs" data-i18n="leaveRoom">Çıx</button>
+    </div>
+
+    <div id="spectatorBanner" class="spectator-banner hidden"></div>
+
+    <!-- Main Felt Table + Side Chat -->
+    <div class="game-main">
+      <div class="table-felt">
+        <div id="hud_top" class="hud-slot hud-top"></div>
+        <div id="hud_left" class="hud-slot hud-left"></div>
+        <div id="hud_right" class="hud-slot hud-right"></div>
+
+        <!-- 2D Domino Board -->
+        <div id="boardContainer" class="board-container"></div>
+        <div id="boardEffects" class="board-effects"></div>
+
+        <!-- Round / Match End Overlay -->
+        <div id="roundOverlay" class="round-overlay hidden"></div>
+      </div>
+
+      <!-- Compact Chat & Reactions Panel -->
+      <aside class="chat-panel">
+        <div id="chatLog" class="chat-log"></div>
+        <div class="reactions-row">
+          <button class="react-btn" data-emoji="☕">☕</button>
+          <button class="react-btn" data-emoji="👏">👏</button>
+          <button class="react-btn" data-emoji="😂">😂</button>
+          <button class="react-btn" data-emoji="🔥">🔥</button>
+          <button class="react-btn" data-emoji="🐟">🐟</button>
+        </div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" type="text" maxlength="200" data-i18n-ph="chatPlaceholder" placeholder="Mesaj yaz..." />
+          <button type="submit" class="btn btn-gold btn-xs" data-i18n="send">Göndər</button>
+        </form>
+      </aside>
+    </div>
+
+    <!-- Bottom Player Dock (Own HUD + Actions + Hand Tray) -->
+    <div class="player-dock">
+      <div class="dock-top-row">
+        <div id="hud_bottom" class="hud-slot hud-bottom"></div>
+        <div id="actionBar" class="action-bar"></div>
+      </div>
+      <div id="handTray" class="hand-tray"></div>
+    </div>
+  </main>
+
+  <!-- SHARED MODAL -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal</h3>
+        <button id="btnCloseModal" class="btn btn-ghost btn-xs">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- HOST MID-GAME POPOVER -->
+  <div id="hostPopover" class="host-popover hidden"></div>
+
+  <!-- TOASTS -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/sound.js"></script>
+  <script src="/js/board.js"></script>
+  <script src="/js/accounts.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
