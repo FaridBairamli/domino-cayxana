@@ -61,8 +61,22 @@ CREATE TABLE IF NOT EXISTS public.domino_matches (
 CREATE INDEX IF NOT EXISTS idx_domino_matches_participants ON public.domino_matches USING GIN (participant_ids);
 CREATE INDEX IF NOT EXISTS idx_domino_matches_created ON public.domino_matches (created_at DESC);
 
+CREATE TABLE IF NOT EXISTS public.domino_feedback (
+  id UUID PRIMARY KEY,
+  user_id UUID REFERENCES public.domino_users(id) ON DELETE SET NULL,
+  username TEXT NOT NULL DEFAULT 'Guest',
+  kind TEXT NOT NULL DEFAULT 'suggestion',
+  message TEXT NOT NULL,
+  page_url TEXT DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'open',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_domino_feedback_created ON public.domino_feedback (created_at DESC);
+
 -- Ensure service_role has full access (avoids PostgREST permission denied errors)
 GRANT USAGE ON SCHEMA public TO service_role;
 GRANT ALL PRIVILEGES ON TABLE public.domino_users TO service_role;
 GRANT ALL PRIVILEGES ON TABLE public.domino_friendships TO service_role;
 GRANT ALL PRIVILEGES ON TABLE public.domino_matches TO service_role;
+GRANT ALL PRIVILEGES ON TABLE public.domino_feedback TO service_role;
