@@ -219,6 +219,23 @@ function isAdminEmail(email) {
   return Boolean(ADMIN_EMAIL && email && email.toLowerCase() === ADMIN_EMAIL);
 }
 
+async function notifyAdminFeedback(fb) {
+  if (!ADMIN_EMAIL || !BREVO_API_KEY) return;
+  try {
+    const label = fb.kind === 'bug' ? '🐛 Bug Report' : '💡 Suggestion';
+    await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': BREVO_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sender: { name: 'Domino Çayxana', email: EMAIL_FROM },
+        to: [{ email: ADMIN_EMAIL }],
+        subject: `[Domino Çayxana] ${label} from ${fb.username}`,
+        htmlContent: `<p><strong>${label}</strong> from <strong>${fb.username}</strong>:</p><p style="white-space:pre-wrap;">${fb.message.replace(/</g, '&lt;')}</p>`,
+      }),
+    });
+  } catch {}
+}
+
 module.exports = {
   GOOGLE_CLIENT_ID,
   hashPassword,
@@ -235,4 +252,5 @@ module.exports = {
   authenticateToken,
   calculateEloDeltas,
   isAdminEmail,
+  notifyAdminFeedback,
 };

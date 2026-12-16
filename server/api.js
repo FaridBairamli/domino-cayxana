@@ -418,6 +418,28 @@ async function handleApi(req, res, ctx = {}) {
       return sendJson(res, 200, { ok: true });
     }
 
+    // --- Public Feedback (Bug / Suggestion) ---
+    if (pathname === '/api/feedback' && method === 'POST') {
+      if (!auth.checkRateLimit(ip, 'feedback', 5, 60000)) {
+        return sendJson(res, 429, { error: 'err_rate_limit' });
+      }
+      const body = await readJsonBody(req);
+      const message = String(body.message || '').trim();
+      if (message.length < 4) {
+        return sendJson(res, 400, { error: 'err_feedback_short' });
+      }
+      const user = await auth.authenticateToken(getBearerToken(req));
+      const saved = await db.createFeedback({
+        user_id: user ? user.id : null,
+        username: user ? user.username : String(body.username || 'Guest').slice(0, 32),
+        kind: body.kind === 'bug' ? 'bug' : 'suggestion',
+        message,
+        page_url: body.page_url || '',
+      });
+      auth.notifyAdminFeedback(saved); // fire-and-forget
+      return sendJson(res, 201, { ok: true, feedback: saved });
+    }
+
     // --- Admin Panel ---
     if (pathname.startsWith('/api/admin/')) {
       const user = await auth.authenticateToken(getBearerToken(req));
@@ -426,6 +448,15 @@ async function handleApi(req, res, ctx = {}) {
       if (pathname === '/api/admin/users' && method === 'GET') {
         const users = await db.listUsers(100);
         return sendJson(res, 200, { users: users.map((u) => auth.sanitizeUser(u, true)) });
+      }
+      if (pathname === '/api/admin/feedback' && method === 'GET') {
+        const items = await db.listFeedback(100);
+        return sendJson(res, 200, { feedback: items });
+      }
+      if (pathname.startsWith('/api/admin/feedback/') && method === 'DELETE') {
+        const fid = pathname.slice('/api/admin/feedback/'.length);
+        await db.deleteFeedback(fid);
+        return sendJson(res, 200, { ok: true });
       }
       if (pathname === '/api/admin/ban' && method === 'POST') {
         const body = await readJsonBody(req);

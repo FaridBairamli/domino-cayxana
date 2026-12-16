@@ -19,7 +19,7 @@ const DATA_DIR = path.join(__dirname, '..', 'data');
 const LOCAL_DB_PATH = process.env.DOMINO_LOCAL_DB || path.join(DATA_DIR, 'db.json');
 
 function defaultLocalData() {
-  return { users: [], friendships: [], matches: [] };
+  return { users: [], friendships: [], matches: [], feedback: [] };
 }
 
 function readLocal() {
@@ -31,6 +31,7 @@ function readLocal() {
       users: Array.isArray(parsed.users) ? parsed.users : [],
       friendships: Array.isArray(parsed.friendships) ? parsed.friendships : [],
       matches: Array.isArray(parsed.matches) ? parsed.matches : [],
+      feedback: Array.isArray(parsed.feedback) ? parsed.feedback : [],
     };
   } catch {
     return defaultLocalData();
@@ -344,6 +345,58 @@ async function getMatchesForUser(userId, limit = 20) {
     .slice(0, limit);
 }
 
+// ============================================================
+// FEEDBACK (BUGS & SUGGESTIONS)
+// ============================================================
+async function createFeedback(item) {
+  const row = {
+    id: crypto.randomUUID(),
+    user_id: item.user_id || null,
+    username: String(item.username || 'Guest').slice(0, 32),
+    kind: item.kind === 'bug' ? 'bug' : 'suggestion',
+    message: String(item.message || '').slice(0, 1000),
+    page_url: String(item.page_url || '').slice(0, 200),
+    status: 'open',
+    created_at: new Date().toISOString(),
+  };
+  if (USE_SUPABASE) {
+    const res = await sbRequest('domino_feedback', {
+      method: 'POST',
+      body: row,
+      prefer: 'return=representation',
+    });
+    return Array.isArray(res) ? res[0] : res;
+  }
+  const db = readLocal();
+  db.feedback.unshift(row);
+  if (db.feedback.length > 200) db.feedback.length = 200;
+  writeLocal(db);
+  return row;
+}
+
+async function listFeedback(limit = 100) {
+  if (USE_SUPABASE) {
+    return sbRequest('domino_feedback', {
+      query: `order=created_at.desc&limit=${limit}`,
+    });
+  }
+  return readLocal().feedback.slice(0, limit);
+}
+
+async function deleteFeedback(id) {
+  if (USE_SUPABASE) {
+    await sbRequest('domino_feedback', {
+      method: 'DELETE',
+      query: `id=eq.${encodeURIComponent(id)}`,
+    });
+    return true;
+  }
+  const db = readLocal();
+  db.feedback = db.feedback.filter((f) => f.id !== id);
+  writeLocal(db);
+  return true;
+}
+
 module.exports = {
   USE_SUPABASE,
   createUser,
@@ -361,4 +414,7 @@ module.exports = {
   deleteFriendship,
   recordMatch,
   getMatchesForUser,
+  createFeedback,
+  listFeedback,
+  deleteFeedback,
 };
