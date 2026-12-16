@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#196644"/>
+      <stop offset="100%" stop-color="#0b2e1e"/>
+    </linearGradient>
+    <linearGradient id="ivory" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffdf6"/>
+      <stop offset="100%" stop-color="#e2d5b5"/>
+    </linearGradient>
+  </defs>
+  <!-- Emerald badge with gold rim -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" stroke="#e8b85a" stroke-width="3"/>
+  <!-- Classic tilted ivory 2-3 domino tile -->
+  <g transform="rotate(-12 32 32)">
+    <rect x="17" y="7" width="30" height="50" rx="5" fill="url(#ivory)" stroke="#b39868" stroke-width="2"/>
+    <line x1="21" y1="32" x2="43" y2="32" stroke="#8f7548" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Top half: 2 pips -->
+    <circle cx="25" cy="15" r="3.1" fill="#171412"/>
+    <circle cx="39" cy="24" r="3.1" fill="#171412"/>
+    <!-- Bottom half: 3 pips -->
+    <circle cx="25" cy="39" r="3.1" fill="#171412"/>
+    <circle cx="32" cy="44" r="3.1" fill="#171412"/>
+    <circle cx="39" cy="49" r="3.1" fill="#171412"/>
+  </g>
+</svg>
